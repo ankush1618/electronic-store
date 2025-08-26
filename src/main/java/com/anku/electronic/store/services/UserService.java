@@ -1,5 +1,6 @@
 package com.anku.electronic.store.services;
 
+import com.anku.electronic.store.dtos.PageableResponse;
 import com.anku.electronic.store.dtos.UserDto;
 import com.anku.electronic.store.entities.User;
 
@@ -18,7 +19,7 @@ public interface UserService {
     void deleteUser(String userId);
 
     //get All Users
-    List<UserDto> getAllUsers();
+    PageableResponse<UserDto> getAllUsers(int pageNumber, int pageSize, String sortBy, String sortDir);
 
     //get User by Id
     UserDto getUserById(String userId);

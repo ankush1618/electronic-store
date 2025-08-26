@@ -1,11 +1,18 @@
 package com.anku.electronic.store.services.impl;
 
+import com.anku.electronic.store.dtos.PageableResponse;
 import com.anku.electronic.store.dtos.UserDto;
 import com.anku.electronic.store.entities.User;
+import com.anku.electronic.store.exceptions.ResourceNotFoundException;
+import com.anku.electronic.store.helper.Helper;
 import com.anku.electronic.store.repository.UserRepository;
 import com.anku.electronic.store.services.UserService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -40,7 +47,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto updateUser(UserDto userdto, String userId) {
-        User user=userRepo.findById(userId).orElseThrow(()->new RuntimeException("User not available for the given user Id"));
+        User user=userRepo.findById(userId).orElseThrow(()->new ResourceNotFoundException("User not available for the given user Id"));
         user.setName(userdto.getName());
         //Email update optional
         user.setAbout(userdto.getAbout());
@@ -54,28 +61,43 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(String userId) {
-        User user=userRepo.findById(userId).orElseThrow(()->new RuntimeException("User not found with the provided User id"));
+        User user=userRepo.findById(userId).
+                orElseThrow(()->new ResourceNotFoundException("User not found with the provided User id"));
         userRepo.delete(user);
     }
 
+    //Implemented Pagination and Sorting also
     @Override
-    public List<UserDto> getAllUsers() {
-        List<User> users=userRepo.findAll();
-        // we have to convert list of Users to list of Dtos
-        List<UserDto> userDtosList=users.stream()
-                .map(user->entityToDto(user)).collect(Collectors.toList());
-        return userDtosList;
+    public PageableResponse<UserDto> getAllUsers(int pageNumber, int pageSize, String sortBy, String sortDir) {
+
+        Sort sort=(sortDir.equalsIgnoreCase("desc"))?(Sort.by(sortBy).descending()):(Sort.by(sortBy).ascending());
+
+        Pageable pageable= PageRequest.of(pageNumber,pageSize,sort);
+        Page<User> page=userRepo.findAll(pageable);
+//        List<User> users=page.getContent();
+//        // we have to convert list of Users to list of Dtos
+//        List<UserDto> userDtosList=users.stream()
+//                .map(user->entityToDto(user)).collect(Collectors.toList());
+//        PageableResponse<UserDto> pageableRes=new PageableResponse<>();
+//        pageableRes.setContent(userDtosList);
+//        pageableRes.setPageNumber(page.getNumber());
+//        pageableRes.setPageSize(page.getSize());
+//        pageableRes.setTotalElements(page.getTotalElements());
+//        pageableRes.setTotalPages(page.getTotalPages());
+//        pageableRes.setLastPage(page.isLast());
+        PageableResponse<UserDto> pageableRes=Helper.getPageableresponse(page,UserDto.class);
+        return pageableRes;
     }
 
     @Override
     public UserDto getUserById(String userId) {
-        User user=userRepo.findById(userId).orElseThrow(()->new RuntimeException("User id not found !!"));
+        User user=userRepo.findById(userId).orElseThrow(()->new ResourceNotFoundException("User id not found !!"));
         return entityToDto(user);
     }
 
     @Override
     public UserDto getUserByEmail(String email) {
-        User user=userRepo.findByEmail(email).orElseThrow(()->new RuntimeException("User not found the provided Email!!!!"));
+        User user=userRepo.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found with the provided Email!!!! -->"+email));
         return entityToDto(user);
     }
 
