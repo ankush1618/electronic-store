@@ -20,12 +20,11 @@ public class Helper {
                 .map(object->new ModelMapper().map(object,type)).collect(Collectors.toList());
         PageableResponse<V> pageableRes=new PageableResponse<>();
         pageableRes.setContent(userDtosList);
-        pageableRes.setPageNumber(page.getNumber());
+        pageableRes.setPageNumber(page.getNumber()+1);
         pageableRes.setPageSize(page.getSize());
         pageableRes.setTotalElements(page.getTotalElements());
         pageableRes.setTotalPages(page.getTotalPages());
         pageableRes.setLastPage(page.isLast());
-
         return pageableRes;
     }
 }

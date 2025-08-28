@@ -32,6 +32,18 @@ public class GlobalExceptionHandler{
         return new ResponseEntity<>(response,HttpStatus.NOT_FOUND);
     }
 
+
+
+    //handle BadAPiException
+    @ExceptionHandler(BadApiRequestException.class)
+    public ResponseEntity<ApiResponseMessage> handleBadApiException(BadApiRequestException ex){
+        log.info("Bad API Request");
+        ApiResponseMessage res=ApiResponseMessage.builder().message(ex.getMessage()).status(HttpStatus.BAD_REQUEST).
+                success(false).build();
+        return new ResponseEntity<>(res,HttpStatus.BAD_REQUEST);
+    }
+
+
     //MethodArgumentNotValidException
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String,Object>>  MethodArgumentNotValidExceptionHandler(MethodArgumentNotValidException ex){
@@ -46,5 +58,8 @@ public class GlobalExceptionHandler{
     }
 
     //PropertyReferenceException
+
+
+
 
 }
